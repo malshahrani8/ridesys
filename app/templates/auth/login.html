@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('login_title') }}{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h2>{{ _('login_title') }}</h2>
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="field"><label>{{ _('phone') }}</label>
+      <input name="phone" required value="{{ request.form.get('phone','') }}" dir="ltr"></div>
+    <div class="field"><label>{{ _('password') }}</label>
+      <input type="password" name="password" required></div>
+    <button class="btn btn-primary btn-block">{{ _('login') }}</button>
+  </form>
+  <p class="muted mt">{{ _('no_account') }}
+    <a href="{{ url_for('auth.register') }}">{{ _('register') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang in ('ar','ur') else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ _('app_name') }}{% endblock %} · {{ _('app_name') }}</title>
+<script>
+(function(){var t=localStorage.getItem('theme')||'auto';
+var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.dataset.theme=d?'dark':'light';})();
+</script>
+{% if lang == 'ar' %}
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+{% elif lang == 'ur' %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+{% else %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="lang-{{ lang }}">
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="{{ url_for('main.index') }}">🚕 {{ _('app_name') }}</a>
+  <nav class="nav">
+    {% if current_user %}
+      {% if current_user.role == 'passenger' %}
+        <a href="{{ url_for('passenger.home') }}">{{ _('home') }}</a>
+      {% elif current_user.role == 'driver' %}
+        <a href="{{ url_for('driver.dashboard') }}">{{ _('driver_dashboard') }}</a>
+      {% else %}
+        <a href="{{ url_for('admin.dashboard') }}">{{ _('admin_dashboard') }}</a>
+        <a href="{{ url_for('admin.users') }}">{{ _('manage_users') }}</a>
+        <a href="{{ url_for('admin.rides') }}">{{ _('manage_rides') }}</a>
+        <a href="{{ url_for('admin.debts') }}">{{ _('debts') }}</a>
+        <a href="{{ url_for('admin.settings') }}">{{ _('manage_settings') }}</a>
+      {% endif %}
+    {% endif %}
+  </nav>
+  <div class="lang-switch" aria-label="{{ _('language') }}">
+    <a href="{{ url_for('main.set_lang', code='ar') }}" class="{{ 'active' if lang=='ar' }}">العربية</a>
+    <a href="{{ url_for('main.set_lang', code='en') }}" class="{{ 'active' if lang=='en' }}">EN</a>
+    <a href="{{ url_for('main.set_lang', code='ur') }}" class="{{ 'active' if lang=='ur' }}">اردو</a>
+  </div>
+  <div class="userbox">
+    <button id="theme-btn" class="icon-btn" title="{{ _('theme_auto') }}">🖥</button>
+    {% if current_user %}
+      <button id="sound-btn" class="icon-btn" title="{{ _('sound_on') }}">🔊</button>
+      <div class="bell-wrap">
+        <button id="bell-btn" class="icon-btn" title="{{ _('notifications') }}">🔔
+          <span id="bell-badge" class="badge hidden">0</span></button>
+        <div id="bell-panel" class="bell-panel hidden">
+          <div class="bell-head"><strong>{{ _('notifications') }}</strong>
+            <button id="notif-enable" class="btn btn-ghost btn-sm">{{ _('enable_notifications') }}</button></div>
+          <div id="bell-list" class="bell-list"><p class="muted">{{ _('loading') }}</p></div>
+          <div class="bell-foot">
+            <button id="notif-readall" class="btn btn-ghost btn-sm">{{ _('mark_all_read') }}</button>
+            <label class="vol-label">🔉 <input type="range" id="vol-range" min="0" max="100" value="80"></label>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('main.notifications_page') }}">{{ _('view') }}</a>
+          </div>
+        </div>
+      </div>
+      <span class="muted">{{ _('welcome') }} {{ current_user.name }}</span>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.logout') }}">{{ _('logout') }}</a>
+    {% else %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">{{ _('login') }}</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">{{ _('register') }}</a>
+    {% endif %}
+  </div>
+</div></header>
+<main class="container">
+  <div class="scope-note">📍 {{ _('bisha_scope') }} · {{ _('sar_only') }}</div>
+  {% for m in get_flashed_messages() %}<div class="alert flash">{{ _(m) }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">{{ _('app_name') }} — {{ _('tagline') }}</footer>
+<div id="toasts" class="toast-wrap"></div>
+<script>
+window.I18N = {{ i18n_dict|tojson }};
+window.CSRF = {{ csrf_token()|tojson }};
+window.CURRENCY = {{ currency|tojson }};
+window.APP_CONFIG = {{ app_config|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('register_title') }}{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h2>{{ _('register_title') }}</h2>
+  <form method="post" id="reg-form">
+    {{ csrf_input() }}
+    <div class="field"><label>{{ _('name') }}</label>
+      <input name="name" required maxlength="80" value="{{ request.form.get('name','') }}"></div>
+    <div class="field"><label>{{ _('phone') }}</label>
+      <input name="phone" required maxlength="20" dir="ltr" value="{{ request.form.get('phone','') }}"></div>
+    <div class="field"><label>{{ _('password') }}</label>
+      <input type="password" name="password" required minlength="4"></div>
+    <div class="field"><label>{{ _('choose_role') }}</label>
+      <select name="role" id="role">
+        <option value="passenger">{{ _('passenger') }}</option>
+        <option value="driver" {{ 'selected' if request.form.get('role')=='driver' }}>{{ _('driver') }}</option>
+      </select></div>
+    <div id="driver-fields" class="hidden">
+      <div class="form-row">
+        <div class="field"><label>{{ _('car_model') }}</label>
+          <input name="car_model" maxlength="60" value="{{ request.form.get('car_model','') }}"></div>
+        <div class="field"><label>{{ _('car_color') }}</label>
+          <input name="car_color" maxlength="30" value="{{ request.form.get('car_color','') }}"></div>
+      </div>
+      <div class="field"><label>{{ _('plate') }}</label>
+        <input name="plate" maxlength="20" value="{{ request.form.get('plate','') }}"></div>
+      <p class="muted">ℹ️ {{ _('driver_note') }}</p>
+    </div>
+    <button class="btn btn-primary btn-block">{{ _('register') }}</button>
+  </form>
+  <p class="muted mt">{{ _('have_account') }}
+    <a href="{{ url_for('auth.login') }}">{{ _('login') }}</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const role = document.getElementById('role');
+  const box = document.getElementById('driver-fields');
+  const upd = () => box.classList.toggle('hidden', role.value !== 'driver');
+  role.addEventListener('change', upd); upd();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card center-card">
+  <h1>{{ code }}</h1>
+  <p class="muted">{{ _(msg) }}</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">{{ _('home') }}</a>
+</div>
+{% endblock %}

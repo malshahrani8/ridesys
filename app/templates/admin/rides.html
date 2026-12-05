@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('manage_rides') }}{% endblock %}
+{% block content %}
+<h2>{{ _('all_rides') }}</h2>
+<div class="card"><div class="table-wrap"><table>
+  <tr><th>#</th><th>{{ _('passenger') }}</th><th>{{ _('driver') }}</th>
+    <th>{{ _('pickup') }} / {{ _('dropoff') }}</th><th>{{ _('type') }}</th>
+    <th>{{ _('status') }}</th><th>{{ _('final_price') }}</th>
+    <th>{{ _('payment') }}</th><th>{{ _('bids_count') }}</th><th>{{ _('actions') }}</th></tr>
+  {% for r in rides %}
+  <tr>
+    <td>{{ r.id }}</td><td>{{ r.passenger.name }}</td>
+    <td>{{ r.driver.user.name if r.driver else _('unassigned') }}</td>
+    <td>{{ r.pickup }} <span class="arrow">→</span> {{ r.dropoff }}
+      {% if r.round_trip %}<br><span class="chip st-arrived">{{ _('round_trip') }}</span>{% endif %}</td>
+    <td>{{ _('trip_now') if r.trip_type=='now' else _('trip_scheduled') }}
+      {% if r.scheduled_at %}<br><span class="muted">{{ r.scheduled_at|dt }}</span>{% endif %}</td>
+    <td><span class="chip st-{{ r.status }}">{{ _('st_'+r.status) }}</span></td>
+    <td>{{ money(r.final_price) }}</td>
+    <td><span class="chip">{{ _('pay_'+r.payment_method) }}</span><br>
+      <span class="chip pay-{{ r.payment_status }}">{{ _('pay_'+r.payment_status) }}</span>
+      {% if r.debt_note %}<br><span class="muted">{{ r.debt_note }}</span>{% endif %}
+      {% if r.payment_ref %}<br><span class="muted" dir="ltr">{{ r.payment_ref }}</span>{% endif %}
+      {% if r.payment_status != 'paid' and r.status != 'cancelled' %}
+      <form method="post" action="{{ url_for('admin.confirm_payment', rid=r.id) }}" class="mt" data-confirm="confirm_payment_action">
+        {{ csrf_input() }}
+        <button class="btn btn-success btn-sm">
+          {{ _('debt_settle') if r.payment_method == 'debt' else _('confirm_transfer') }}</button></form>{% endif %}</td>
+    <td><details><summary>{{ r.bids|length }}</summary>
+      {% for b in r.bids %}
+      <div class="kv"><span>{{ b.driver.user.name }}</span>
+        <span>{{ money(b.price) }} · {{ b.eta_minutes }} {{ _('minutes') }}</span></div>
+      {% else %}<span class="muted">{{ _('no_bids') }}</span>{% endfor %}</details></td>
+    <td>{% if r.status not in ('completed','cancelled') %}
+      <form method="post" action="{{ url_for('admin.cancel_ride', rid=r.id) }}" data-confirm="confirm_cancel">
+        {{ csrf_input() }}<button class="btn btn-danger btn-sm">{{ _('admin_cancel') }}</button></form>{% endif %}</td></tr>
+  {% endfor %}
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('notifications') }}{% endblock %}
+{% block content %}
+<h2>🔔 {{ _('notifications') }}</h2>
+<div class="card">
+  {% for n in items %}
+  <a class="notif-item {{ 'unread' if not n.is_read }}" href="{{ n.url or '#' }}">
+    <strong>{{ n.title }}</strong>
+    <span class="muted">{{ n.body }}</span>
+    <span class="muted small">{{ n.created_at|dt }}</span></a>
+  {% else %}<p class="muted">{{ _('no_notifications') }}</p>{% endfor %}
+</div>
+{% endblock %}

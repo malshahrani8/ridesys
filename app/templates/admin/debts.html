@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('debts') }}{% endblock %}
+{% block content %}
+<h2>📒 {{ _('debts_title') }}</h2>
+<div class="grid g3">
+  <div class="card stat"><div class="num debt-sum">{{ money(total) }}</div><div class="muted">{{ _('total_debt') }}</div></div>
+  <div class="card stat"><div class="num">{{ rows|length }}</div><div class="muted">{{ _('rides_count') }}</div></div>
+  <div class="card stat"><div class="num">{{ money(limit) if limit else '∞' }}</div><div class="muted">{{ _('debt_limit') }}</div></div>
+</div>
+{% if not enabled %}<div class="alert st-open">⚠️ {{ _('debt_disabled') }}</div>{% endif %}
+
+<div class="card">
+  <h3>{{ _('users_count') }}</h3>
+  <div class="table-wrap"><table>
+    <tr><th>{{ _('passenger') }}</th><th>{{ _('phone') }}</th><th>{{ _('rides_count') }}</th><th>{{ _('total_debt') }}</th></tr>
+    {% for s in summary %}
+    <tr><td>{{ s.user.name }}</td><td dir="ltr">{{ s.user.phone }}</td>
+      <td>{{ s.count }}</td><td><strong class="debt-sum">{{ money(s.total) }}</strong></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">{{ _('no_debts') }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <h3>{{ _('debts') }}</h3>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>{{ _('passenger') }}</th><th>{{ _('pickup') }} / {{ _('dropoff') }}</th>
+      <th>{{ _('status') }}</th><th>{{ _('amount_due') }}</th><th>{{ _('debt_note') }}</th><th>{{ _('actions') }}</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.id }}</td><td>{{ r.passenger.name }}</td>
+      <td>{{ r.pickup }} <span class="arrow">→</span> {{ r.dropoff }}</td>
+      <td><span class="chip st-{{ r.status }}">{{ _('st_'+r.status) }}</span></td>
+      <td><strong>{{ money(r.final_price) }}</strong></td>
+      <td class="muted">{{ r.debt_note or '—' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.settle_debt', rid=r.id) }}" data-confirm="confirm_settle">
+          {{ csrf_input() }}
+          <input name="ref" maxlength="64" placeholder="{{ _('settle_ref_ph') }}" class="mb">
+          <button class="btn btn-success btn-sm mt">{{ _('debt_settle') }}</button></form>
+      </td></tr>
+    {% else %}<tr><td colspan="7" class="muted">{{ _('no_debts') }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

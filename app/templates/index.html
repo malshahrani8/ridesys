@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <h1>🚕 {{ _('app_name') }}</h1>
+  <p class="muted big">{{ _('hero_sub') }}</p>
+  <div class="actions-row center">
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">{{ _('get_started') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">{{ _('login') }}</a>
+  </div>
+</section>
+<div class="grid g3">
+  <div class="card"><h3>⚡ {{ _('feat_fast') }}</h3><p class="muted">{{ _('feat_fast_d') }}</p></div>
+  <div class="card"><h3>💰 {{ _('feat_offers') }}</h3><p class="muted">{{ _('feat_offers_d') }}</p></div>
+  <div class="card"><h3>🗓️ {{ _('feat_sched') }}</h3><p class="muted">{{ _('feat_sched_d') }}</p></div>
+</div>
+{% endblock %}

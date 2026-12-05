@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+{% block content %}
+<div class="grid home-grid">
+  <div class="card">
+    <h2>{{ _('new_ride') }}</h2>
+    <form method="post" action="{{ url_for('passenger.new_ride') }}" id="ride-form"
+          data-base="{{ base }}" data-perkm="{{ perkm }}">
+      {{ csrf_input() }}
+      <input type="hidden" name="pickup_lat" id="pickup_lat">
+      <input type="hidden" name="pickup_lng" id="pickup_lng">
+      <input type="hidden" name="dropoff_lat" id="dropoff_lat">
+      <input type="hidden" name="dropoff_lng" id="dropoff_lng">
+      <div class="field"><label>{{ _('pickup') }}</label>
+        <div class="input-mic">
+          <input id="pickup" name="pickup" required maxlength="200" placeholder="{{ _('pickup_ph') }}">
+          <button type="button" class="icon-btn mic-btn" data-mic="#pickup" title="{{ _('voice_input') }}">🎤</button>
+        </div></div>
+      <div class="field"><label>{{ _('dropoff') }}</label>
+        <div class="input-mic">
+          <input id="dropoff" name="dropoff" required maxlength="200" placeholder="{{ _('dropoff_ph') }}">
+          <button type="button" class="icon-btn mic-btn" data-mic="#dropoff" title="{{ _('voice_input') }}">🎤</button>
+        </div></div>
+      {% if places %}
+      <div class="field"><label>{{ _('saved_places') }}</label>
+        <div class="chips">
+          {% for p in places %}
+          <span class="place-chip">{{ p.label }}
+            <button type="button" class="fill-btn mini" data-target="#pickup" data-value="{{ p.address }}">{{ _('pickup') }}</button>
+            <button type="button" class="fill-btn mini" data-target="#dropoff" data-value="{{ p.address }}">{{ _('dropoff') }}</button>
+          </span>
+          {% endfor %}
+        </div></div>
+      {% endif %}
+      <div class="field"><label>{{ _('area_quick') }}</label>
+        <div class="chips" id="area-chips"><span class="muted">{{ _('loading') }}</span></div></div>
+      <div class="card inner map-card">
+        <div class="map-tools">
+          <button type="button" class="btn btn-sm btn-primary" id="mode-pickup">{{ _('pick_pickup') }}</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="mode-dropoff">{{ _('pick_dropoff') }}</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="geo-btn">📍 {{ _('my_location') }}</button>
+        </div>
+        <div id="home-map" class="map-box"></div>
+        <div class="muted mt">{{ _('map_note') }}</div>
+      </div>
+      <div class="field"><label>{{ _('type') }}</label>
+        <div class="radio-row">
+          <label class="radio"><input type="radio" name="trip_type" value="now" checked> {{ _('trip_now') }}</label>
+          <label class="radio"><input type="radio" name="trip_type" value="scheduled"> {{ _('trip_scheduled') }}</label>
+        </div></div>
+      <div class="field hidden" id="sched-wrap">
+        <label>{{ _('scheduled_time') }}</label>
+        <input type="datetime-local" name="scheduled_at" id="scheduled_at">
+        <label class="radio mt"><input type="checkbox" name="round_trip" id="round_trip"> {{ _('round_trip') }}</label>
+        <div class="hidden mt" id="return-wrap">
+          <label>{{ _('return_time') }}</label>
+          <input type="datetime-local" name="return_at" id="return_at">
+        </div></div>
+      <div class="field">
+        <label>{{ _('distance_km') }} <span class="muted">({{ _('optional') }})</span></label>
+        <input type="number" step="0.1" min="0.5" name="distance_km" id="distance" placeholder="12">
+        <div class="muted hidden mt" id="dist-auto">📐 {{ _('distance_auto') }}</div>
+        <div class="muted hidden mt" id="estimate">{{ _('indicative_price') }}:
+          <strong id="estimate-val"></strong> — {{ _('distance_note') }}</div></div>
+
+      <div class="field"><label>{{ _('pay_method') }}</label>
+        <div class="pay-grid">
+          <label class="pay-opt"><input type="radio" name="payment_method" value="cash" checked> 💵 {{ _('pay_cash') }}</label>
+          <label class="pay-opt"><input type="radio" name="payment_method" value="transfer"> 🏦 {{ _('pay_transfer') }}</label>
+          <label class="pay-opt {{ 'disabled' if not debt_allowed }}">
+            <input type="radio" name="payment_method" value="debt" {{ 'disabled' if not debt_allowed }}> 📒 {{ _('pay_debt') }}</label>
+        </div>
+        <div class="hidden mt" id="debt-note-wrap">
+          <input name="debt_note" maxlength="200" placeholder="{{ _('debt_note_ph') }}">
+          <div class="muted mt">{{ _('pay_later_note') }}</div>
+        </div>
+        {% if not debt_allowed %}<div class="debt-warn mt">⚠️ {{ _(debt_msg) }}</div>{% endif %}
+        {% if debt_outstanding %}<div class="muted mt">{{ _('debt_outstanding') }}: {{ money(debt_outstanding) }}{% if debt_limit %} / {{ money(debt_limit) }}{% endif %}</div>{% endif %}
+      </div>
+
+      <button class="btn btn-primary btn-block">{{ _('request_ride') }}</button>
+    </form>
+  </div>
+  <div>
+    {% if active %}
+    <div class="card">
+      <h3>{{ _('active_ride') }}</h3>
+      <div class="route"><span>{{ active.pickup }}</span><span class="arrow">→</span><span>{{ active.dropoff }}</span></div>
+      <div class="chips">
+        <span class="chip st-{{ active.status }}">{{ _('st_'+active.status) }}</span>
+        <span class="chip pay-{{ active.payment_status }}">{{ _('pay_'+active.payment_status) }}</span>
+        {% if active.scheduled_at %}<span class="chip">{{ active.scheduled_at|dt }}</span>{% endif %}
+      </div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('passenger.ride_view', rid=active.id) }}">{{ _('track') }}</a>
+    </div>
+    {% endif %}
+    <div class="card">
+      <h3>📍 {{ _('saved_places') }}</h3>
+      {% for p in places %}
+      <div class="kv"><span><strong>{{ p.label }}</strong><br><span class="muted">{{ p.address }}</span></span>
+        <form method="post" action="{{ url_for('passenger.delete_place', pid=p.id) }}" data-confirm="confirm_delete">
+          {{ csrf_input() }}<button class="btn btn-ghost btn-sm">✕</button></form></div>
+      {% else %}<p class="muted">{{ _('no_places') }}</p>{% endfor %}
+      <form method="post" action="{{ url_for('passenger.add_place') }}" class="mt">
+        {{ csrf_input() }}
+        <div class="form-row">
+          <input name="label" required maxlength="60" placeholder="{{ _('place_label') }}">
+          <input name="address" required maxlength="200" placeholder="{{ _('place_address') }}">
+        </div>
+        <button class="btn btn-ghost btn-sm mt">{{ _('add') }}</button>
+      </form></div>
+    <div class="card">
+      <h3>🕘 {{ _('recent_rides') }}</h3>
+      {% for r in recent %}
+      <div class="kv">
+        <span>{{ r.pickup }} <span class="arrow">→</span> {{ r.dropoff }}<br>
+          <span class="muted">{{ r.created_at|dt }}{% if r.final_price %} · {{ money(r.final_price) }}{% endif %}</span></span>
+        <span><span class="chip st-{{ r.status }}">{{ _('st_'+r.status) }}</span>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('passenger.ride_view', rid=r.id) }}">{{ _('view') }}</a></span></div>
+      {% else %}<p class="muted">{{ _('no_rides') }}</p>{% endfor %}
+    </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/passenger_home.js') }}"></script>
+{% endblock %}

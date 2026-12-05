@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('manage_settings') }}{% endblock %}
+{% block content %}
+<h2>{{ _('pricing') }}</h2>
+<div class="card auth-card">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-row">
+      <div class="field"><label>{{ _('base_fare') }} (ر.س)</label>
+        <input type="number" step="0.5" min="0" name="base_fare" value="{{ s.base_fare }}" required></div>
+      <div class="field"><label>{{ _('per_km') }} (ر.س)</label>
+        <input type="number" step="0.25" min="0" name="per_km" value="{{ s.per_km }}" required></div></div>
+    <div class="form-row">
+      <div class="field"><label>{{ _('min_offer') }} <span class="muted">({{ _('zero_unlimited') }})</span></label>
+        <input type="number" step="0.5" min="0" name="min_offer" value="{{ s.min_offer }}" required></div>
+      <div class="field"><label>{{ _('max_offer') }} <span class="muted">({{ _('zero_unlimited') }})</span></label>
+        <input type="number" step="0.5" min="0" name="max_offer" value="{{ s.max_offer }}" required></div></div>
+    <div class="form-row">
+      <div class="field"><label>{{ _('commission_pct') }}</label>
+        <input type="number" step="0.5" min="0" max="100" name="commission_pct" value="{{ s.commission_pct }}" required></div>
+      <div class="field"><label>{{ _('currency') }}</label><input value="ر.س" disabled></div></div>
+
+    <h3 class="mt">{{ _('quick_price') }}</h3>
+    <div class="form-row">
+      <div class="field"><label>{{ _('quick_amounts') }}</label>
+        <input name="quick_amounts" value="{{ s.quick_amounts }}" placeholder="10,15,20,25,30,50">
+        <span class="muted">{{ _('csv_note') }}</span></div>
+      <div class="field"><label>{{ _('eta_options') }}</label>
+        <input name="eta_options" value="{{ s.eta_options }}" placeholder="5,10,15,20,30,45,60">
+        <span class="muted">{{ _('csv_note') }}</span></div></div>
+
+    <h3 class="mt">🏦 {{ _('transfer_details') }}</h3>
+    <div class="field"><label>{{ _('bank_name') }}</label><input name="bank_name" value="{{ s.bank_name }}"></div>
+    <div class="field"><label>{{ _('bank_iban') }}</label><input name="bank_iban" value="{{ s.bank_iban }}" dir="ltr"></div>
+    <div class="field"><label>{{ _('bank_account_name') }}</label><input name="bank_account_name" value="{{ s.bank_account_name }}"></div>
+
+    <h3 class="mt">📒 {{ _('debt_settings') }}</h3>
+    <label class="radio"><input type="checkbox" name="debt_enabled" {{ 'checked' if s.debt_enabled }}> {{ _('debt_enabled') }}</label>
+    <div class="field mt"><label>{{ _('debt_limit') }} <span class="muted">({{ _('zero_unlimited') }})</span></label>
+      <input type="number" step="10" min="0" name="debt_limit" value="{{ s.debt_limit or '200' }}" required></div>
+
+    <h3 class="mt">{{ _('map_center') }}</h3>
+    <div class="form-row">
+      <div class="field"><label>{{ _('map_lat') }}</label>
+        <input type="number" step="0.0001" name="map_lat" value="{{ s.map_lat }}" required></div>
+      <div class="field"><label>{{ _('map_lng') }}</label>
+        <input type="number" step="0.0001" name="map_lng" value="{{ s.map_lng }}" required></div></div>
+    <div class="field"><label>{{ _('map_zoom') }}</label>
+      <input type="number" min="1" max="19" name="map_zoom" value="{{ s.map_zoom }}" required></div>
+    <button class="btn btn-primary btn-block">{{ _('save') }}</button></form></div>
+{% endblock %}

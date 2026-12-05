@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('manage_users') }}{% endblock %}
+{% block content %}
+<h2>{{ _('all_users') }}</h2>
+<div class="card"><div class="table-wrap"><table>
+  <tr><th>{{ _('name') }} / {{ _('phone') }}</th><th>{{ _('role') }}</th>
+    <th>{{ _('driver') }}</th><th>{{ _('status') }}</th><th>{{ _('actions') }}</th></tr>
+  {% for u in users %}
+  <tr>
+    <td><strong>{{ u.name }}</strong><br><span class="muted" dir="ltr">{{ u.phone }}</span></td>
+    <td>{{ _(u.role) }}</td>
+    <td>{% if u.driver %}
+      {{ u.driver.car_model }} · {{ u.driver.plate }}<br>
+      <span class="chip {{ 'st-completed' if u.driver.is_approved else 'st-open' }}">
+        {{ _('approved') if u.driver.is_approved else _('not_approved') }}</span>
+      <span class="chip {{ 'st-in_progress' if u.driver.is_available else '' }}">
+        {{ _('available') if u.driver.is_available else _('unavailable') }}</span>
+    {% else %}—{% endif %}</td>
+    <td><span class="chip {{ 'st-completed' if u.is_active else 'st-cancelled' }}">
+      {{ _('active_lbl') if u.is_active else _('inactive_lbl') }}</span></td>
+    <td class="actions-cell">
+      {% if u.driver %}
+      <form method="post" action="{{ url_for('admin.toggle_approve', uid=u.id) }}" class="inline-form">
+        {{ csrf_input() }}
+        <button class="btn btn-sm {{ 'btn-ghost' if u.driver.is_approved else 'btn-success' }}">
+          {{ _('unapprove') if u.driver.is_approved else _('approve') }}</button></form>
+      {% endif %}
+      {% if u.id != current_user.id %}
+      <form method="post" action="{{ url_for('admin.toggle_active', uid=u.id) }}" class="inline-form">
+        {{ csrf_input() }}
+        <button class="btn btn-sm {{ 'btn-danger' if u.is_active else 'btn-success' }}">
+          {{ _('deactivate') if u.is_active else _('activate') }}</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+backports.zoneinfo>=0.2.1; python_version < "3.9"
+# لتفعيل Web Push الحقيقي اختيارياً:
+# pywebpush>=1.14

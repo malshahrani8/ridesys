@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('admin_dashboard') }}{% endblock %}
+{% block content %}
+<h2>{{ _('admin_dashboard') }}</h2>
+<div class="grid g4">
+  <div class="card stat"><div class="num">{{ total }}</div><div class="muted">{{ _('total_rides') }}</div></div>
+  <div class="card stat"><div class="num">{{ rate }}%</div><div class="muted">{{ _('completion_rate') }}</div></div>
+  <div class="card stat"><div class="num">{{ money(revenue) }}</div><div class="muted">{{ _('est_revenue') }}</div></div>
+  <div class="card stat"><div class="num debt-sum">{{ money(debt_total) }}</div>
+    <div class="muted"><a href="{{ url_for('admin.debts') }}">{{ _('total_debt') }}</a></div></div>
+  <div class="card stat"><div class="num">{{ users }}</div><div class="muted">{{ _('users_count') }}</div></div>
+</div>
+{% if pending %}
+<div class="alert st-open mt">{{ _('drivers_pending') }}: <strong>{{ pending }}</strong>
+  — <a href="{{ url_for('admin.users') }}">{{ _('manage_users') }}</a></div>
+{% endif %}
+<div class="card mt">
+  <h3>{{ _('recent_rides') }}</h3>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>{{ _('passenger') }}</th><th>{{ _('driver') }}</th>
+      <th>{{ _('pickup') }} / {{ _('dropoff') }}</th><th>{{ _('status') }}</th>
+      <th>{{ _('final_price') }}</th><th></th></tr>
+    {% for r in recent %}
+    <tr><td>{{ r.id }}</td><td>{{ r.passenger.name }}</td>
+      <td>{{ r.driver.user.name if r.driver else _('unassigned') }}</td>
+      <td>{{ r.pickup }} <span class="arrow">→</span> {{ r.dropoff }}</td>
+      <td><span class="chip st-{{ r.status }}">{{ _('st_'+r.status) }}</span></td>
+      <td>{{ money(r.final_price) }}</td>
+      <td><a class="btn btn-ghost btn-sm" href="{{ url_for('passenger.ride_view', rid=r.id) }}">{{ _('view') }}</a></td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}
